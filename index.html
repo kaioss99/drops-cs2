@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Drops CS2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --surface: #161a20;
+      --surface2: #1e242d;
+      --border: #2a3040;
+      --gold: #f0a500;
+      --gold-dim: #a07010;
+      --red: #e84040;
+      --green: #3ecf6e;
+      --text: #c8d0dc;
+      --text-dim: #6a7485;
+      --text-bright: #eef2f8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      padding: 30px 20px;
+      background-image:
+        radial-gradient(ellipse at 80% 0%, rgba(240,165,0,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse at 10% 100%, rgba(62,207,110,0.04) 0%, transparent 50%);
+    }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    header h1 span { color: var(--gold); }
+    .subtitle {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    /* ── IMPORT BANNER ── */
+    .import-banner {
+      background: linear-gradient(135deg, rgba(240,165,0,0.08), rgba(240,165,0,0.03));
+      border: 1px solid rgba(240,165,0,0.25);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .import-banner .icon { font-size: 1.5rem; }
+    .import-banner .info { flex: 1; }
+    .import-banner .info strong { color: var(--gold); display: block; margin-bottom: 2px; }
+    .import-banner .info span { font-size: 0.85rem; color: var(--text-dim); }
+    #badge-pending {
+      background: var(--gold);
+      color: #0d0f12;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      display: none;
+    }
+
+    /* ── CONTROLS ── */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      padding: 10px 14px;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    select:focus, input:focus { border-color: var(--gold); }
+    select { cursor: pointer; }
+    input[type="text"] { width: 220px; }
+    input[type="number"] { width: 130px; }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 22px;
+      border-radius: 6px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      border: none;
+      transition: filter .15s, transform .1s;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary { background: var(--gold); color: #0d0f12; }
+    .btn-primary:hover { filter: brightness(1.15); }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--red);
+      border: 1px solid var(--red);
+    }
+    .btn-danger:hover { background: rgba(232,64,64,0.12); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+    .btn-sm { padding: 5px 12px; font-size: 0.85rem; }
+
+    /* ── INVESTIMENTO ── */
+    .inv-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .inv-row label {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: var(--surface2); }
+    th {
+      padding: 14px 18px;
+      text-align: left;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border-bottom: 1px solid var(--border);
+    }
+    th:last-child { text-align: right; }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(42,48,64,0.5);
+      transition: background .15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(240,165,0,0.04); }
+
+    td { padding: 11px 18px; font-size: 1rem; color: var(--text); vertical-align: middle; }
+    td:last-child { text-align: right; }
+    td.actions { text-align: right; white-space: nowrap; }
+
+    /* item image in table */
+    .item-thumb {
+      width: 38px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: var(--surface2);
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .item-name-cell { display: flex; align-items: center; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .badge-Autocolante { background: rgba(240,165,0,0.15); color: var(--gold); }
+    .badge-Amuleto     { background: rgba(62,207,110,0.15); color: var(--green); }
+    .badge-Skin        { background: rgba(100,120,255,0.15); color: #8899ff; }
+    .badge-Caixa       { background: rgba(232,64,64,0.12);  color: var(--red); }
+    .badge-Outro       { background: rgba(200,208,220,0.1); color: var(--text-dim); }
+
+    .value-cell {
+      font-family: 'Share Tech Mono', monospace;
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 48px;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+
+    /* ── STATS ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--gold);
+      opacity: 0.4;
+    }
+    .stat-card.positive::before { background: var(--green); opacity: 0.7; }
+    .stat-card.negative::before { background: var(--red); opacity: 0.7; }
+
+    .stat-label {
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .stat-value.positive { color: var(--green); }
+    .stat-value.negative { color: var(--red); }
+
+    /* ── IO ROW ── */
+    .io-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+    .file-label:hover { border-color: var(--gold); color: var(--gold); }
+    #csv-input { display: none; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Drops <span>CS2</span></h1>
+  <span class="subtitle">// drop tracker & ROI calculator</span>
+</header>
+
+<!-- EXTENSION IMPORT BANNER -->
+<div class="import-banner">
+  <div class="icon">🔌</div>
+  <div class="info">
+    <strong>Extensão Chrome conectada</strong>
+    <span>Itens adicionados pela extensão Steam serão importados automaticamente aqui.</span>
+  </div>
+  <span id="badge-pending"></span>
+  <button class="btn btn-primary" id="btn-sync">⬇ Importar da Extensão</button>
+</div>
+
+<!-- ADD MANUAL -->
+<div class="controls">
+  <select id="tipo">
+    <option value="Autocolante">Autocolante</option>
+    <option value="Amuleto">Amuleto</option>
+    <option value="Skin">Skin</option>
+    <option value="Caixa">Caixa</option>
+    <option value="Outro">Outro</option>
+  </select>
+  <input type="text" id="item-nome" placeholder="Nome do item" />
+  <input type="number" id="item-valor" placeholder="Valor (R$)" step="0.01" min="0"/>
+  <button class="btn btn-primary" onclick="adicionarDrop()">＋ Adicionar Manual</button>
+</div>
+
+<!-- INVESTIMENTO -->
+<div class="inv-row">
+  <label>Investimento (R$)</label>
+  <input type="number" id="investimento" value="81" step="0.01" min="0" oninput="calcular()"/>
+  <label style="margin-left:10px;">Taxa Steam (%)</label>
+  <input type="number" id="taxa" value="15" step="0.1" min="0" max="100" oninput="calcular()"/>
+</div>
+
+<!-- TABLE -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Tipo</th>
+        <th>Item</th>
+        <th style="text-align:right">Valor Bruto (R$)</th>
+        <th style="text-align:right">Ações</th>
+      </tr>
+    </thead>
+    <tbody id="tabela-body">
+      <tr class="empty-row"><td colspan="4">Nenhum drop adicionado ainda.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-card" id="card-bruto">
+    <div class="stat-label">Total Bruto</div>
+    <div class="stat-value" id="stat-bruto">R$ 0,00</div>
+  </div>
+  <div class="stat-card" id="card-liquido">
+    <div class="stat-label">Total Líquido (após taxa)</div>
+    <div class="stat-value" id="stat-liquido">R$ 0,00</div>
+  </div>
+  <div class="stat-card" id="card-inv">
+    <div class="stat-label">Investimento</div>
+    <div class="stat-value" id="stat-inv">R$ 0,00</div>
+  </div>
+  <div class="stat-card" id="card-roi-bruto">
+    <div class="stat-label">ROI Bruto</div>
+    <div class="stat-value" id="stat-roi-bruto">-100,00%</div>
+  </div>
+  <div class="stat-card" id="card-roi-liq">
+    <div class="stat-label">ROI Líquido</div>
+    <div class="stat-value" id="stat-roi-liq">-100,00%</div>
+  </div>
+</div>
+
+<!-- IO -->
+<div class="io-row">
+  <label class="file-label" for="csv-input">📂 Importar CSV</label>
+  <input type="file" id="csv-input" accept=".csv" onchange="importarCSV(event)"/>
+  <button class="btn btn-ghost" onclick="exportarCSV()">⬇ Exportar CSV</button>
+  <button class="btn btn-danger" onclick="limparTudo()">🗑 Limpar Tudo</button>
+</div>
+
+<script>
+  const PENDING_KEY = 'drops-cs2-pending'; // fila de itens novos enviados pela extensão
+  const LOCAL_KEY   = 'drops-cs2-local';   // itens já importados no tracker
+
+  let drops = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+
+  // ── Helpers ──────────────────────────────────────
+  function salvar() { localStorage.setItem(LOCAL_KEY, JSON.stringify(drops)); }
+  function fmt(n)   { return 'R$ ' + parseFloat(n).toFixed(2).replace('.', ','); }
+  function fmtPct(n){ return parseFloat(n).toFixed(2).replace('.', ',') + '%'; }
+
+  // ── Renderizar tabela ─────────────────────────────
+  function renderizar() {
+    const tbody = document.getElementById('tabela-body');
+    if (drops.length === 0) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Nenhum drop adicionado ainda.</td></tr>';
+    } else {
+      tbody.innerHTML = drops.map((d, i) => `
+        <tr>
+          <td><span class="badge badge-${d.tipo}">${d.tipo}</span></td>
+          <td>
+            <div class="item-name-cell">
+              ${d.img ? `<img class="item-thumb" src="${d.img}" onerror="this.style.display='none'" />` : ''}
+              ${d.url ? `<a href="${d.url}" target="_blank" style="color:var(--text-bright);text-decoration:none" title="Abrir no Steam">${d.nome || d.item}</a>` : (d.nome || d.item)}
+            </div>
+          </td>
+          <td class="value-cell">${fmt(d.valor)}</td>
+          <td class="actions">
+            <button class="btn btn-danger btn-sm" onclick="remover(${i})">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    calcular();
+  }
+
+  // ── Calcular stats ────────────────────────────────
+  function calcular() {
+    const inv    = parseFloat(document.getElementById('investimento').value) || 0;
+    const taxa   = parseFloat(document.getElementById('taxa').value) || 0;
+    const bruto  = drops.reduce((s, d) => s + (parseFloat(d.valor) || 0), 0);
+    const liquido = bruto * (1 - taxa / 100);
+    const roiBruto = inv > 0 ? ((bruto - inv) / inv) * 100 : (bruto > 0 ? 100 : -100);
+    const roiLiq   = inv > 0 ? ((liquido - inv) / inv) * 100 : (liquido > 0 ? 100 : -100);
+
+    document.getElementById('stat-bruto').textContent   = fmt(bruto);
+    document.getElementById('stat-liquido').textContent = fmt(liquido);
+    document.getElementById('stat-inv').textContent     = fmt(inv);
+    document.getElementById('stat-roi-bruto').textContent = fmtPct(roiBruto);
+    document.getElementById('stat-roi-liq').textContent   = fmtPct(roiLiq);
+
+    setRoiClass('card-roi-bruto', 'stat-roi-bruto', roiBruto);
+    setRoiClass('card-roi-liq',   'stat-roi-liq',   roiLiq);
+  }
+
+  function setRoiClass(cardId, valId, roi) {
+    const card = document.getElementById(cardId);
+    const val  = document.getElementById(valId);
+    card.classList.remove('positive','negative');
+    val.classList.remove('positive','negative');
+    if (roi > 0) { card.classList.add('positive'); val.classList.add('positive'); }
+    else if (roi < 0) { card.classList.add('negative'); val.classList.add('negative'); }
+  }
+
+  // ── CRUD ──────────────────────────────────────────
+  function adicionarDrop() {
+    const tipo  = document.getElementById('tipo').value;
+    const nome  = document.getElementById('item-nome').value.trim();
+    const valor = parseFloat(document.getElementById('item-valor').value);
+
+    if (!nome)  { alert('Informe o nome do item.'); return; }
+    if (isNaN(valor) || valor < 0) { alert('Informe um valor válido.'); return; }
+
+    drops.push({ tipo, nome, valor });
+    salvar();
+    renderizar();
+    document.getElementById('item-nome').value  = '';
+    document.getElementById('item-valor').value = '';
+  }
+
+  function remover(i) {
+    drops.splice(i, 1);
+    salvar();
+    renderizar();
+  }
+
+  function limparTudo() {
+    if (!confirm('Tem certeza? Todos os drops serão removidos.')) return;
+    drops = [];
+    salvar();
+    renderizar();
+  }
+
+  // ── Importar da extensão ─────────────────────────────
+  // A extensão (popup.js + background.js) escreve no localStorage desta página
+  // com a chave STORAGE_KEY quando o usuário adiciona um item pelo popup do Steam.
+  // O botão "Importar" e o evento 'storage' capturam isso automaticamente.
+
+  function lerFilaExtensao() {
+    const raw = localStorage.getItem(PENDING_KEY);
+    if (!raw) return [];
+    try { return JSON.parse(raw) || []; } catch { return []; }
+  }
+
+  function importarDaExtensao(silencioso = false) {
+    const itens = lerFilaExtensao();
+
+    if (!itens.length) {
+      if (!silencioso) alert('Nenhum item encontrado da extensão.\n\nCertifique-se de:\n1. A extensão está instalada e atualizada\n2. Você adicionou itens pelo popup no Steam\n\n⚠ Dica: A página do tracker precisa estar aberta ANTES de adicionar itens pela extensão.');
+      return;
+    }
+
+    const novos = itens.map(it => ({
+      tipo:  it.tipo  || 'Outro',
+      nome:  it.nome  || it.item || 'Item sem nome',
+      valor: parseFloat(it.valor) || 0,
+      img:   it.img   || '',
+      url:   it.url   || '',
+    }));
+
+    if (!silencioso && !confirm(`Importar ${novos.length} item(ns) da extensão?`)) return;
+
+    drops = drops.concat(novos);
+    salvar();
+    localStorage.removeItem(PENDING_KEY);
+    atualizarBadge();
+    renderizar();
+
+    if (!silencioso) {
+      // Flash visual no banner
+      const banner = document.querySelector('.import-banner');
+      banner.style.borderColor = 'var(--green)';
+      setTimeout(() => banner.style.borderColor = '', 1500);
+    }
+  }
+
+  function atualizarBadge() {
+    const count = lerFilaExtensao().length;
+    const badge = document.getElementById('badge-pending');
+    if (count > 0) {
+      badge.style.display = 'inline-block';
+      badge.textContent = count + ' pendente' + (count > 1 ? 's' : '');
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  // Auto-importa quando a extensão escreve no localStorage desta aba
+  window.addEventListener('storage', (e) => {
+    if (e.key === PENDING_KEY && e.newValue) {
+      importarDaExtensao(true); // silencioso = sem confirm
+    }
+  });
+
+  document.getElementById('btn-sync').addEventListener('click', () => importarDaExtensao(false));
+
+  // ── CSV Export ────────────────────────────────────
+  function exportarCSV() {
+    const inv   = document.getElementById('investimento').value;
+    const taxa  = document.getElementById('taxa').value;
+    const bruto = drops.reduce((s,d) => s + parseFloat(d.valor||0), 0);
+    const liq   = bruto * (1 - parseFloat(taxa)/100);
+    const roiB  = parseFloat(inv) > 0 ? ((bruto-inv)/inv)*100 : -100;
+    const roiL  = parseFloat(inv) > 0 ? ((liq-inv)/inv)*100 : -100;
+
+    let csv = 'Tipo,Item,Valor (R$)\n';
+    drops.forEach(d => {
+      csv += `"${d.tipo}","${d.nome||d.item}","${parseFloat(d.valor).toFixed(2)}"\n`;
+    });
+    csv += `\nTOTAL BRUTO,,${bruto.toFixed(2)},TOTAL LÍQUIDO (${taxa}%),${liq.toFixed(2)}\n`;
+    csv += `INVESTIMENTO,,${inv}\n`;
+    csv += `ROI BRUTO (%),,${roiB.toFixed(2)}%\nROI LÍQUIDO (%),,${roiL.toFixed(2)}%\n`;
+
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'drops-cs2.csv';
+    a.click();
+  }
+
+  // ── CSV Import ────────────────────────────────────
+  function importarCSV(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const lines = ev.target.result.split('\n').slice(1);
+      const novos = [];
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const parts = line.split(',').map(p => p.replace(/^"|"$/g,'').trim());
+        if (parts.length < 3) continue;
+        const valor = parseFloat(parts[2]);
+        if (isNaN(valor)) continue;
+        novos.push({ tipo: parts[0], nome: parts[1], valor });
+      }
+      if (!novos.length) { alert('Nenhum item encontrado.'); return; }
+      if (!confirm(`Importar ${novos.length} item(ns)?`)) return;
+      drops = drops.concat(novos);
+      salvar();
+      renderizar();
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  // ── Enter key ─────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && ['item-nome','item-valor'].includes(document.activeElement.id)) adicionarDrop();
+  });
+
+  // ── Init ──────────────────────────────────────────
+  atualizarBadge();
+  setInterval(atualizarBadge, 3000); // verifica badge a cada 3s
+  renderizar();
+</script>
+</body>
+</html>
