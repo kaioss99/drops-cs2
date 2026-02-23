@@ -12,7 +12,6 @@
       --surface2: #1e242d;
       --border: #2a3040;
       --gold: #f0a500;
-      --gold-dim: #a07010;
       --red: #e84040;
       --green: #3ecf6e;
       --text: #c8d0dc;
@@ -22,17 +21,71 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* ── PARTÍCULAS DE FUNDO ── */
     body {
       background: var(--bg);
       color: var(--text);
       font-family: 'Rajdhani', sans-serif;
       min-height: 100vh;
       padding: 30px 20px;
-      background-image:
-        radial-gradient(ellipse at 80% 0%, rgba(240,165,0,0.06) 0%, transparent 60%),
-        radial-gradient(ellipse at 10% 100%, rgba(62,207,110,0.04) 0%, transparent 50%);
+      overflow-x: hidden;
+      position: relative;
     }
 
+    /* Grade de pontos animada */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(240,165,0,0.08) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridDrift 20s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes gridDrift {
+      0%   { background-position: 0 0; }
+      100% { background-position: 40px 40px; }
+    }
+
+    /* Gradientes ambientais */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 85% 5%,  rgba(240,165,0,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 5%  90%, rgba(62,207,110,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(13,15,18,0.4)   0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Todo conteúdo acima das partículas */
+    header, .import-banner, .controls, .inv-row, .table-wrap, .stats, .io-row {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── ANIMAÇÃO DE ENTRADA ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    header          { animation: fadeUp .5s ease both; animation-delay: .05s; }
+    .import-banner  { animation: fadeUp .5s ease both; animation-delay: .15s; }
+    .controls       { animation: fadeUp .5s ease both; animation-delay: .22s; }
+    .inv-row        { animation: fadeUp .5s ease both; animation-delay: .29s; }
+    .table-wrap     { animation: fadeUp .5s ease both; animation-delay: .36s; }
+    .stats          { animation: fadeUp .5s ease both; animation-delay: .43s; }
+    .io-row         { animation: fadeUp .5s ease both; animation-delay: .50s; }
+
+    /* ── HEADER ── */
     header {
       display: flex;
       align-items: baseline;
@@ -43,29 +96,79 @@
       font-size: 2.4rem;
       font-weight: 700;
       color: var(--text-bright);
-      letter-spacing: 2px;
+      letter-spacing: 3px;
       text-transform: uppercase;
+      position: relative;
     }
-    header h1 span { color: var(--gold); }
+
+    /* Efeito de brilho no título */
+    header h1::after {
+      content: 'DROPS CS2';
+      position: absolute;
+      left: 0; top: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(240,165,0,0.6) 50%, transparent 100%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      50%  { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+
+    header h1 span { color: var(--gold); -webkit-text-fill-color: var(--gold); }
     .subtitle {
       font-family: 'Share Tech Mono', monospace;
       font-size: 0.75rem;
       color: var(--text-dim);
       letter-spacing: 1px;
+      animation: fadeIn 1s ease both .6s;
+    }
+
+    /* ── CURSOR GLOW ── */
+    .glow-cursor {
+      position: fixed;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(240,165,0,0.04) 0%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: left .12s ease, top .12s ease;
+      z-index: 0;
     }
 
     /* ── IMPORT BANNER ── */
     .import-banner {
-      background: linear-gradient(135deg, rgba(240,165,0,0.08), rgba(240,165,0,0.03));
-      border: 1px solid rgba(240,165,0,0.25);
-      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(240,165,0,0.08), rgba(240,165,0,0.02));
+      border: 1px solid rgba(240,165,0,0.2);
+      border-radius: 12px;
       padding: 16px 20px;
       margin-bottom: 20px;
       display: flex;
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
+      transition: border-color .3s, box-shadow .3s;
+      overflow: hidden;
+      position: relative;
     }
+    .import-banner::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: conic-gradient(from 0deg, transparent 0%, rgba(240,165,0,0.03) 50%, transparent 100%);
+      animation: rotateBanner 8s linear infinite;
+    }
+    @keyframes rotateBanner {
+      to { transform: rotate(360deg); }
+    }
+    .import-banner > * { position: relative; z-index: 1; }
+    .import-banner:hover { border-color: rgba(240,165,0,0.5); box-shadow: 0 0 20px rgba(240,165,0,0.08); }
     .import-banner .icon { font-size: 1.5rem; }
     .import-banner .info { flex: 1; }
     .import-banner .info strong { color: var(--gold); display: block; margin-bottom: 2px; }
@@ -78,20 +181,27 @@
       padding: 3px 10px;
       border-radius: 20px;
       display: none;
+      animation: pulse 1.5s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(240,165,0,0.5); }
+      50%       { box-shadow: 0 0 0 6px rgba(240,165,0,0); }
     }
 
     /* ── CONTROLS ── */
     .controls {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 20px;
       margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
+      transition: border-color .2s;
     }
+    .controls:focus-within { border-color: rgba(240,165,0,0.3); }
 
     select, input[type="text"], input[type="number"] {
       background: var(--bg);
@@ -100,60 +210,95 @@
       font-family: 'Rajdhani', sans-serif;
       font-size: 1rem;
       padding: 10px 14px;
-      border-radius: 6px;
+      border-radius: 8px;
       outline: none;
-      transition: border-color .2s;
+      transition: border-color .2s, box-shadow .2s, transform .1s;
     }
-    select:focus, input:focus { border-color: var(--gold); }
+    select:focus, input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(240,165,0,0.1);
+      transform: translateY(-1px);
+    }
     select { cursor: pointer; }
     input[type="text"] { width: 220px; }
     input[type="number"] { width: 130px; }
 
+    /* ── BUTTONS ── */
     .btn {
       display: inline-block;
       padding: 10px 22px;
-      border-radius: 6px;
+      border-radius: 8px;
       font-family: 'Rajdhani', sans-serif;
       font-size: 1rem;
       font-weight: 600;
       letter-spacing: 1px;
       cursor: pointer;
       border: none;
-      transition: filter .15s, transform .1s;
+      transition: filter .15s, transform .15s, box-shadow .15s;
+      position: relative;
+      overflow: hidden;
     }
-    .btn:active { transform: scale(0.97); }
+    /* Ripple no clique */
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.15);
+      opacity: 0;
+      border-radius: inherit;
+      transition: opacity .3s;
+    }
+    .btn:active::after { opacity: 1; }
+    .btn:active { transform: scale(0.96); }
 
-    .btn-primary { background: var(--gold); color: #0d0f12; }
-    .btn-primary:hover { filter: brightness(1.15); }
-
+    .btn-primary {
+      background: var(--gold);
+      color: #0d0f12;
+      box-shadow: 0 2px 12px rgba(240,165,0,0.25);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(240,165,0,0.35);
+    }
     .btn-danger {
       background: transparent;
       color: var(--red);
       border: 1px solid var(--red);
+      transition: background .2s, transform .15s, box-shadow .15s;
     }
-    .btn-danger:hover { background: rgba(232,64,64,0.12); }
-
+    .btn-danger:hover {
+      background: rgba(232,64,64,0.12);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(232,64,64,0.2);
+    }
     .btn-ghost {
       background: transparent;
       color: var(--text);
       border: 1px solid var(--border);
+      transition: border-color .2s, color .2s, transform .15s;
     }
-    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
-
+    .btn-ghost:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-1px);
+    }
     .btn-sm { padding: 5px 12px; font-size: 0.85rem; }
 
     /* ── INVESTIMENTO ── */
     .inv-row {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 16px 20px;
       margin-bottom: 20px;
       display: flex;
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
+      transition: border-color .2s;
     }
+    .inv-row:focus-within { border-color: rgba(240,165,0,0.3); }
     .inv-row label {
       font-size: 0.95rem;
       color: var(--text-dim);
@@ -166,11 +311,11 @@
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       margin-bottom: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3);
     }
-
     table { width: 100%; border-collapse: collapse; }
     thead { background: var(--surface2); }
     th {
@@ -186,25 +331,41 @@
 
     tbody tr {
       border-bottom: 1px solid rgba(42,48,64,0.5);
-      transition: background .15s;
+      transition: background .2s, transform .2s;
     }
     tbody tr:last-child { border-bottom: none; }
-    tbody tr:hover { background: rgba(240,165,0,0.04); }
+    tbody tr:hover {
+      background: rgba(240,165,0,0.05);
+    }
+
+    /* Animação de entrada de novas linhas */
+    @keyframes rowIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    tbody tr.new-row { animation: rowIn .35s ease both; }
+
+    /* Animação de saída de linhas removidas */
+    @keyframes rowOut {
+      from { opacity: 1; transform: translateX(0) scaleY(1); max-height: 60px; }
+      to   { opacity: 0; transform: translateX(12px) scaleY(0); max-height: 0; }
+    }
+    tbody tr.removing { animation: rowOut .3s ease forwards; }
 
     td { padding: 11px 18px; font-size: 1rem; color: var(--text); vertical-align: middle; }
     td:last-child { text-align: right; }
     td.actions { text-align: right; white-space: nowrap; }
 
-    /* item image in table */
     .item-thumb {
-      width: 38px;
-      height: 28px;
+      width: 38px; height: 28px;
       object-fit: contain;
       border-radius: 4px;
       background: var(--surface2);
       vertical-align: middle;
       margin-right: 8px;
+      transition: transform .2s;
     }
+    tbody tr:hover .item-thumb { transform: scale(1.15); }
     .item-name-cell { display: flex; align-items: center; }
 
     .badge {
@@ -215,7 +376,9 @@
       font-weight: 700;
       letter-spacing: 1px;
       text-transform: uppercase;
+      transition: transform .2s;
     }
+    tbody tr:hover .badge { transform: scale(1.05); }
     .badge-Autocolante { background: rgba(240,165,0,0.15); color: var(--gold); }
     .badge-Amuleto     { background: rgba(62,207,110,0.15); color: var(--green); }
     .badge-Skin        { background: rgba(100,120,255,0.15); color: #8899ff; }
@@ -226,16 +389,21 @@
       font-family: 'Share Tech Mono', monospace;
       color: var(--text-bright);
       font-weight: 600;
+      transition: color .3s;
     }
 
     .empty-row td {
       text-align: center;
-      padding: 48px;
+      padding: 56px;
       color: var(--text-dim);
-      font-style: italic;
+    }
+    .empty-icon { font-size: 2rem; margin-bottom: 8px; opacity: .4; animation: float 3s ease-in-out infinite; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-6px); }
     }
 
-    /* ── STATS ── */
+    /* ── STAT CARDS ── */
     .stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -246,11 +414,20 @@
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 20px;
       position: relative;
       overflow: hidden;
+      transition: transform .25s, box-shadow .25s, border-color .3s;
+      cursor: default;
     }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+      border-color: rgba(240,165,0,0.3);
+    }
+
+    /* Barra topo animada */
     .stat-card::before {
       content: '';
       position: absolute;
@@ -258,9 +435,26 @@
       height: 2px;
       background: var(--gold);
       opacity: 0.4;
+      transition: opacity .3s, width .3s;
     }
+    .stat-card:hover::before { opacity: 0.9; }
     .stat-card.positive::before { background: var(--green); opacity: 0.7; }
     .stat-card.negative::before { background: var(--red); opacity: 0.7; }
+    .stat-card.positive:hover::before { opacity: 1; }
+    .stat-card.negative:hover::before { opacity: 1; }
+
+    /* Glow de fundo no hover */
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(240,165,0,0.05), transparent 70%);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .stat-card:hover::after { opacity: 1; }
+    .stat-card.positive::after { background: radial-gradient(circle at 50% 0%, rgba(62,207,110,0.06), transparent 70%); }
+    .stat-card.negative::after { background: radial-gradient(circle at 50% 0%, rgba(232,64,64,0.06), transparent 70%); }
 
     .stat-label {
       font-size: 0.72rem;
@@ -268,15 +462,25 @@
       text-transform: uppercase;
       color: var(--text-dim);
       margin-bottom: 8px;
+      position: relative;
     }
     .stat-value {
       font-family: 'Share Tech Mono', monospace;
       font-size: 1.6rem;
       font-weight: 700;
       color: var(--text-bright);
+      position: relative;
+      transition: color .4s;
     }
     .stat-value.positive { color: var(--green); }
     .stat-value.negative { color: var(--red); }
+
+    /* Animação de contagem nos números */
+    @keyframes countFlash {
+      0%   { opacity: .4; transform: scale(0.95); }
+      100% { opacity: 1;  transform: scale(1); }
+    }
+    .stat-value.updating { animation: countFlash .3s ease; }
 
     /* ── IO ROW ── */
     .io-row {
@@ -294,19 +498,53 @@
       font-family: 'Rajdhani', sans-serif;
       font-size: 1rem;
       padding: 10px 18px;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: border-color .2s;
+      transition: border-color .2s, color .2s, transform .15s;
     }
-    .file-label:hover { border-color: var(--gold); color: var(--gold); }
+    .file-label:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-1px); }
     #csv-input { display: none; }
 
+    /* ── TOAST NOTIFICATION ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--surface);
+      border: 1px solid var(--green);
+      color: var(--text-bright);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      padding: 14px 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(62,207,110,0.15);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn .35s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .toast.out { animation: toastOut .3s ease forwards; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.9); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(10px); }
+    }
+
+    /* ── SCROLLBAR ── */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim, #a07010); }
   </style>
 </head>
 <body>
+
+<!-- Cursor glow -->
+<div class="glow-cursor" id="glow"></div>
 
 <header>
   <h1>Drops <span>CS2</span></h1>
@@ -318,7 +556,7 @@
   <div class="icon">🔌</div>
   <div class="info">
     <strong>Extensão Chrome conectada</strong>
-    <span>Itens adicionados pela extensão Steam serão importados automaticamente aqui.</span>
+    <span>Itens adicionados pela extensão Steam são importados automaticamente aqui.</span>
   </div>
   <span id="badge-pending"></span>
   <button class="btn btn-primary" id="btn-sync">⬇ Importar da Extensão</button>
@@ -358,7 +596,12 @@
       </tr>
     </thead>
     <tbody id="tabela-body">
-      <tr class="empty-row"><td colspan="4">Nenhum drop adicionado ainda.</td></tr>
+      <tr class="empty-row">
+        <td colspan="4">
+          <div class="empty-icon">📦</div>
+          <div>Nenhum drop adicionado ainda.</div>
+        </td>
+      </tr>
     </tbody>
   </table>
 </div>
@@ -396,29 +639,64 @@
 </div>
 
 <script>
-  const PENDING_KEY = 'drops-cs2-pending'; // fila de itens novos enviados pela extensão
-  const LOCAL_KEY   = 'drops-cs2-local';   // itens já importados no tracker
-
+  const PENDING_KEY = 'drops-cs2-pending';
+  const LOCAL_KEY   = 'drops-cs2-local';
   let drops = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
 
-  // ── Helpers ──────────────────────────────────────
+  // ── Cursor glow ────────────────────────────────────
+  const glow = document.getElementById('glow');
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top  = e.clientY + 'px';
+  });
+
+  // ── Toast ──────────────────────────────────────────
+  function showToast(msg, emoji = '✅') {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = `<span>${emoji}</span><span>${msg}</span>`;
+    document.body.appendChild(t);
+    setTimeout(() => {
+      t.classList.add('out');
+      setTimeout(() => t.remove(), 350);
+    }, 2800);
+  }
+
+  // ── Helpers ────────────────────────────────────────
   function salvar() { localStorage.setItem(LOCAL_KEY, JSON.stringify(drops)); }
   function fmt(n)   { return 'R$ ' + parseFloat(n).toFixed(2).replace('.', ','); }
   function fmtPct(n){ return parseFloat(n).toFixed(2).replace('.', ',') + '%'; }
 
-  // ── Renderizar tabela ─────────────────────────────
-  function renderizar() {
+  // Anima o valor do stat com flash
+  function animateStat(id, valor) {
+    const el = document.getElementById(id);
+    el.classList.remove('updating');
+    void el.offsetWidth; // reflow para reiniciar animação
+    el.textContent = valor;
+    el.classList.add('updating');
+  }
+
+  // ── Renderizar tabela ──────────────────────────────
+  function renderizar(novosIndices = []) {
     const tbody = document.getElementById('tabela-body');
     if (drops.length === 0) {
-      tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Nenhum drop adicionado ainda.</td></tr>';
+      tbody.innerHTML = `
+        <tr class="empty-row">
+          <td colspan="4">
+            <div class="empty-icon">📦</div>
+            <div>Nenhum drop adicionado ainda.</div>
+          </td>
+        </tr>`;
     } else {
       tbody.innerHTML = drops.map((d, i) => `
-        <tr>
+        <tr class="${novosIndices.includes(i) ? 'new-row' : ''}">
           <td><span class="badge badge-${d.tipo}">${d.tipo}</span></td>
           <td>
             <div class="item-name-cell">
               ${d.img ? `<img class="item-thumb" src="${d.img}" onerror="this.style.display='none'" />` : ''}
-              ${d.url ? `<a href="${d.url}" target="_blank" style="color:var(--text-bright);text-decoration:none" title="Abrir no Steam">${d.nome || d.item}</a>` : (d.nome || d.item)}
+              ${d.url
+                ? `<a href="${d.url}" target="_blank" style="color:var(--text-bright);text-decoration:none" title="Abrir no Steam">${d.nome || d.item}</a>`
+                : (d.nome || d.item)}
             </div>
           </td>
           <td class="value-cell">${fmt(d.valor)}</td>
@@ -431,7 +709,7 @@
     calcular();
   }
 
-  // ── Calcular stats ────────────────────────────────
+  // ── Calcular stats ─────────────────────────────────
   function calcular() {
     const inv    = parseFloat(document.getElementById('investimento').value) || 0;
     const taxa   = parseFloat(document.getElementById('taxa').value) || 0;
@@ -440,11 +718,11 @@
     const roiBruto = inv > 0 ? ((bruto - inv) / inv) * 100 : (bruto > 0 ? 100 : -100);
     const roiLiq   = inv > 0 ? ((liquido - inv) / inv) * 100 : (liquido > 0 ? 100 : -100);
 
-    document.getElementById('stat-bruto').textContent   = fmt(bruto);
-    document.getElementById('stat-liquido').textContent = fmt(liquido);
-    document.getElementById('stat-inv').textContent     = fmt(inv);
-    document.getElementById('stat-roi-bruto').textContent = fmtPct(roiBruto);
-    document.getElementById('stat-roi-liq').textContent   = fmtPct(roiLiq);
+    animateStat('stat-bruto',    fmt(bruto));
+    animateStat('stat-liquido',  fmt(liquido));
+    animateStat('stat-inv',      fmt(inv));
+    animateStat('stat-roi-bruto', fmtPct(roiBruto));
+    animateStat('stat-roi-liq',   fmtPct(roiLiq));
 
     setRoiClass('card-roi-bruto', 'stat-roi-bruto', roiBruto);
     setRoiClass('card-roi-liq',   'stat-roi-liq',   roiLiq);
@@ -455,11 +733,11 @@
     const val  = document.getElementById(valId);
     card.classList.remove('positive','negative');
     val.classList.remove('positive','negative');
-    if (roi > 0) { card.classList.add('positive'); val.classList.add('positive'); }
+    if (roi > 0)      { card.classList.add('positive'); val.classList.add('positive'); }
     else if (roi < 0) { card.classList.add('negative'); val.classList.add('negative'); }
   }
 
-  // ── CRUD ──────────────────────────────────────────
+  // ── CRUD ───────────────────────────────────────────
   function adicionarDrop() {
     const tipo  = document.getElementById('tipo').value;
     const nome  = document.getElementById('item-nome').value.trim();
@@ -470,15 +748,27 @@
 
     drops.push({ tipo, nome, valor });
     salvar();
-    renderizar();
+    renderizar([drops.length - 1]);
     document.getElementById('item-nome').value  = '';
     document.getElementById('item-valor').value = '';
+    showToast(`${nome} adicionado!`);
   }
 
   function remover(i) {
-    drops.splice(i, 1);
-    salvar();
-    renderizar();
+    // Anima a linha antes de remover
+    const rows = document.querySelectorAll('#tabela-body tr');
+    if (rows[i]) {
+      rows[i].classList.add('removing');
+      setTimeout(() => {
+        drops.splice(i, 1);
+        salvar();
+        renderizar();
+      }, 280);
+    } else {
+      drops.splice(i, 1);
+      salvar();
+      renderizar();
+    }
   }
 
   function limparTudo() {
@@ -486,27 +776,20 @@
     drops = [];
     salvar();
     renderizar();
+    showToast('Lista limpa.', '🗑');
   }
 
-  // ── Importar da extensão ─────────────────────────────
-  // A extensão (popup.js + background.js) escreve no localStorage desta página
-  // com a chave STORAGE_KEY quando o usuário adiciona um item pelo popup do Steam.
-  // O botão "Importar" e o evento 'storage' capturam isso automaticamente.
-
+  // ── Extensão ───────────────────────────────────────
   function lerFilaExtensao() {
-    const raw = localStorage.getItem(PENDING_KEY);
-    if (!raw) return [];
-    try { return JSON.parse(raw) || []; } catch { return []; }
+    try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch { return []; }
   }
 
   function importarDaExtensao(silencioso = false) {
     const itens = lerFilaExtensao();
-
     if (!itens.length) {
-      if (!silencioso) alert('Nenhum item encontrado da extensão.\n\nCertifique-se de:\n1. A extensão está instalada e atualizada\n2. Você adicionou itens pelo popup no Steam\n\n⚠ Dica: A página do tracker precisa estar aberta ANTES de adicionar itens pela extensão.');
+      if (!silencioso) alert('Nenhum item encontrado da extensão.\n\nCertifique-se de:\n1. A extensão está instalada e atualizada\n2. Você adicionou itens pelo popup no Steam\n\n⚠ A página precisa estar aberta ANTES de adicionar itens pela extensão.');
       return;
     }
-
     const novos = itens.map(it => ({
       tipo:  it.tipo  || 'Outro',
       nome:  it.nome  || it.item || 'Item sem nome',
@@ -514,44 +797,31 @@
       img:   it.img   || '',
       url:   it.url   || '',
     }));
-
     if (!silencioso && !confirm(`Importar ${novos.length} item(ns) da extensão?`)) return;
 
+    const startIdx = drops.length;
     drops = drops.concat(novos);
     salvar();
     localStorage.removeItem(PENDING_KEY);
     atualizarBadge();
-    renderizar();
-
-    if (!silencioso) {
-      // Flash visual no banner
-      const banner = document.querySelector('.import-banner');
-      banner.style.borderColor = 'var(--green)';
-      setTimeout(() => banner.style.borderColor = '', 1500);
-    }
+    renderizar(novos.map((_, i) => startIdx + i));
+    showToast(`${novos.length} item(ns) importado(s)!`, '📥');
   }
 
   function atualizarBadge() {
     const count = lerFilaExtensao().length;
     const badge = document.getElementById('badge-pending');
-    if (count > 0) {
-      badge.style.display = 'inline-block';
-      badge.textContent = count + ' pendente' + (count > 1 ? 's' : '');
-    } else {
-      badge.style.display = 'none';
-    }
+    badge.style.display = count > 0 ? 'inline-block' : 'none';
+    if (count > 0) badge.textContent = count + ' pendente' + (count > 1 ? 's' : '');
   }
 
-  // Auto-importa quando a extensão escreve no localStorage desta aba
-  window.addEventListener('storage', (e) => {
-    if (e.key === PENDING_KEY && e.newValue) {
-      importarDaExtensao(true); // silencioso = sem confirm
-    }
+  window.addEventListener('storage', e => {
+    if (e.key === PENDING_KEY && e.newValue) importarDaExtensao(true);
   });
 
   document.getElementById('btn-sync').addEventListener('click', () => importarDaExtensao(false));
 
-  // ── CSV Export ────────────────────────────────────
+  // ── CSV Export ─────────────────────────────────────
   function exportarCSV() {
     const inv   = document.getElementById('investimento').value;
     const taxa  = document.getElementById('taxa').value;
@@ -565,16 +835,16 @@
       csv += `"${d.tipo}","${d.nome||d.item}","${parseFloat(d.valor).toFixed(2)}"\n`;
     });
     csv += `\nTOTAL BRUTO,,${bruto.toFixed(2)},TOTAL LÍQUIDO (${taxa}%),${liq.toFixed(2)}\n`;
-    csv += `INVESTIMENTO,,${inv}\n`;
-    csv += `ROI BRUTO (%),,${roiB.toFixed(2)}%\nROI LÍQUIDO (%),,${roiL.toFixed(2)}%\n`;
+    csv += `INVESTIMENTO,,${inv}\nROI BRUTO (%),,${roiB.toFixed(2)}%\nROI LÍQUIDO (%),,${roiL.toFixed(2)}%\n`;
 
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     a.download = 'drops-cs2.csv';
     a.click();
+    showToast('CSV exportado!', '📊');
   }
 
-  // ── CSV Import ────────────────────────────────────
+  // ── CSV Import ─────────────────────────────────────
   function importarCSV(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -592,22 +862,24 @@
       }
       if (!novos.length) { alert('Nenhum item encontrado.'); return; }
       if (!confirm(`Importar ${novos.length} item(ns)?`)) return;
+      const startIdx = drops.length;
       drops = drops.concat(novos);
       salvar();
-      renderizar();
+      renderizar(novos.map((_, i) => startIdx + i));
+      showToast(`${novos.length} item(ns) importado(s)!`, '📂');
     };
     reader.readAsText(file);
     e.target.value = '';
   }
 
-  // ── Enter key ─────────────────────────────────────
+  // ── Enter key ──────────────────────────────────────
   document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && ['item-nome','item-valor'].includes(document.activeElement.id)) adicionarDrop();
   });
 
-  // ── Init ──────────────────────────────────────────
+  // ── Init ───────────────────────────────────────────
   atualizarBadge();
-  setInterval(atualizarBadge, 3000); // verifica badge a cada 3s
+  setInterval(atualizarBadge, 3000);
   renderizar();
 </script>
 </body>
